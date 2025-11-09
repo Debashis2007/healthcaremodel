@@ -1,0 +1,44 @@
+# QLoRA Fine-tuning Configuration for Healthcare LLM
+
+# Model Configuration
+model:
+  name: "mistralai/Mistral-7B-v0.1"  # Using Mistral-7B for healthcare fine-tuning
+                                     # Alternative healthcare models:
+                                     # - "microsoft/BioGPT-Large"
+                                     # - "dmis-lab/biobert-base-cased-v1.2"
+                                     # - "emilyalsentzer/Bio_ClinicalBERT"
+                                     # - "meta-llama/Llama-2-7b-hf" (requires access)
+  max_length: 512
+
+# LoRA Configuration
+lora:
+  r: 16                    # LoRA rank (higher = more parameters, more capacity)
+  alpha: 32                # LoRA alpha (scaling factor)
+  dropout: 0.1             # LoRA dropout rate
+  target_modules: null    # Auto-detect if null, or specify: ["q_proj", "v_proj", "k_proj", "o_proj"]
+
+# Quantization Configuration
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_use_double_quant: true
+
+# Training Configuration
+training:
+  output_dir: "./healthcare_model_output"
+  num_epochs: 3
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2e-4
+  warmup_steps: 100
+  save_steps: 500
+  logging_steps: 50
+  eval_steps: 500
+
+# Dataset Configuration
+dataset:
+  path: "./data/healthcare_dataset.jsonl"  # Path to your dataset file
+  text_column: "text"                      # Column name containing text
+  # For Hugging Face datasets, use format: "hf://dataset_name"
+
